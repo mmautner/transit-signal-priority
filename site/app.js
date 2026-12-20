@@ -268,6 +268,7 @@ function drawEven() {                                                         //
 }
 
 $('#next').onclick = () => track('speeds_clicked');
+document.querySelectorAll('[data-tool]').forEach(a => { a.onclick = () => track('tool_clicked', { tool: a.dataset.tool }); });
 
 // ---------- what it does to drivers: the page's usual setup, whatever the visitor has set ----------
 {

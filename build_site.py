@@ -99,7 +99,6 @@ def footer():
     return f"""<footer class="hl-foot">
   <p>Made by <a href="/about/">Max Mautner</a>.{code} <a href="{e(issue)}">Report an error</a>.</p>
   <p>Updated {updated.strftime('%B')} {updated.day}, {updated.year}.</p>
-  <p><a href="/tools/">More tools</a></p>
 </footer>"""
 
 

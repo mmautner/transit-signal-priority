@@ -11,7 +11,7 @@
     html header nav a { font-size: 14px; }
     html header nav ul { gap: .6rem; }
   }
-  .hl h1, .hl h2, .big { font-family: var(--font-serif); font-weight: 600; color: var(--text); letter-spacing: -.01em; text-wrap: balance; }
+  .hl h1, .hl h2 { font-family: var(--font-serif); font-weight: 600; color: var(--text); letter-spacing: -.01em; text-wrap: balance; }
   .hl h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; margin: 0 0 16px; }
   .hl h2 { font-size: clamp(25px, 4.4vw, 34px); line-height: 1.2; margin: 0 0 14px; }
   .hl p { margin: 0 0 12px; max-width: 60ch; }
@@ -44,7 +44,14 @@
   .hl .facts b { color: var(--text); }
   .total { font-family: var(--font-serif); font-weight: 600; font-size: clamp(38px, 8.5vw, 62px); line-height: 1.05; color: var(--text); font-variant-numeric: lining-nums; margin-bottom: 8px !important; }
 
-  .hl .next a { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 18px; border-radius: 24px; background: var(--accent); font-size: 16px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+  .hl a.card { display: block; overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-weight: 600; line-height: 1.35; text-decoration: none; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; }
+  .card span { display: block; padding: 12px 14px 14px; text-wrap: pretty; }
+  .card.wide span { padding: 14px 16px 16px; font-size: 18px; color: var(--accent); }
+  @media (hover: hover) { .hl a.card:hover { border-color: var(--accent); } .hl a.card:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+  .cards { display: grid; gap: 16px; margin-bottom: 16px; }
+  @media (min-width: 40rem) { .cards { grid-template-columns: repeat(3, 1fr); } .cards .card { font-size: 16px; } }
+  .hl #tools { border-top: 0; margin-top: 12px; }
   #more { margin-top: 36px; }
   .hl details { border-top: 1px solid var(--hairline); }
   .hl summary { cursor: pointer; font-weight: 600; color: var(--text); min-height: 48px; display: flex; align-items: center; gap: 10px; list-style: none; }
@@ -134,7 +141,10 @@
 
 <section id="speeds">
   <h2>How slow is your bus?</h2>
-  <p class="next"><a id="next" href="https://maxmautner.com/bay-area-transit-speeds/">See Bay Area transit speeds&nbsp;→</a></p>
+  <a class="card wide" id="next" href="https://maxmautner.com/bay-area-transit-speeds/">
+    <img src="https://maxmautner.com/bay-area-transit-speeds/og/home.jpg" width="1200" height="630" alt="" loading="lazy">
+    <span>See how fast any Bay Area bus, train or ferry runs&nbsp;→</span>
+  </a>
 </section>
 
 <div id="more">
@@ -161,6 +171,25 @@
     </ul>
   </details>
 </div>
+
+<section id="tools">
+  <h2>More tools</h2>
+  <div class="cards">
+    <a class="card" href="https://maxmautner.com/backing-out/" data-tool="backing-out">
+      <img src="https://maxmautner.com/backing-out/og/index.png" width="1200" height="630" alt="" loading="lazy">
+      <span>How risky is backing out of your driveway?</span>
+    </a>
+    <a class="card" href="https://maxmautner.com/rtm-results/" data-tool="rtm-results">
+      <img src="https://maxmautner.com/rtm-results/og/index.png" width="1200" height="630" alt="" loading="lazy">
+      <span>How your neighborhood voted on the Bay Area’s 2026 transit measure</span>
+    </a>
+    <a class="card" href="https://maxmautner.com/san-mateo-speeds/" data-tool="san-mateo-speeds">
+      <img src="https://maxmautner.com/san-mateo-speeds/og/index.png" width="1200" height="630" alt="" loading="lazy">
+      <span>Which San Mateo streets have the fastest drivers?</span>
+    </a>
+  </div>
+  <p><a href="https://maxmautner.com/tools/" data-tool="all">See all tools&nbsp;→</a></p>
+</section>
 
 /*FOOTER*/
 </main>
