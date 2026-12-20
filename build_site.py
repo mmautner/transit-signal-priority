@@ -8,6 +8,7 @@ site/model.js (the numbers) and site/app.js (the drawing and controls) inlined.
 """
 import argparse
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -60,7 +61,9 @@ def analytics():
   </script>"""
 
 
-def head(title, description, path, image="og/index.png"):
+def head(title, description, path):
+    png = SITE / "og" / "index.png"
+    image = f"og/index.png?v={hashlib.md5(png.read_bytes()).hexdigest()[:10]}"     # a new address when it changes, so social sites fetch it again
     page_url = f"{CFG['site_url']}{path}"
     img = f"{CFG['site_url']}{BASE}{image}"
     return f"""<!DOCTYPE html>
@@ -80,7 +83,7 @@ def head(title, description, path, image="og/index.png"):
   <meta property="og:image" content="{e(img)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{e(description)}">
+  <meta property="og:image:alt" content="Drawing of a bus and a line of cars stuck at a red light while a parent and child wait at the next bus stop.">
   <meta name="twitter:card" content="summary_large_image">
   {analytics()}
   <link rel="icon" href="/favicon.png">
@@ -126,6 +129,8 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     (OUT / "index.html").write_text(page())
+    (OUT / "og").mkdir()
+    shutil.copy2(SITE / "og" / "index.png", OUT / "og" / "index.png")          # drawn by site/og/make_og.mjs
     if a.dev:
         blog = ROOT.parent / "maxmautner" / "_site" / "index.html"
         m = re.search(r"<style>(.*?)</style>", blog.read_text(), re.S) if blog.exists() else None

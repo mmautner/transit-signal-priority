@@ -39,10 +39,6 @@ echo "==> Testing the model"
 node --test test/*.test.js >/dev/null || { echo "model tests failed; run: node --test test/*.test.js" >&2; exit 1; }
 echo "==> Building site"
 "$PY" build_site.py
-echo "==> Rendering preview image"
-# Pillow lives in the speeds repo's venv; set PYOG to use another Python with Pillow
-"${PYOG:-../san-mateo-speeds/pipeline/.venv/bin/python}" site/og/make_og.py
-
 echo "==> Staging (gzip text files, as the blog does; CloudFront does not compress)"
 STAGE=.deploy
 rm -rf "$STAGE"
