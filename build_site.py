@@ -94,7 +94,7 @@ def footer():
     issue = "mailto:" + CFG["contact_email"] + "?" + urllib.parse.urlencode(
         {"subject": "Possible error: signal priority page"}, quote_via=urllib.parse.quote)
     updated = datetime.date.fromisoformat(CFG["updated"])
-    code = (f' <a href="{e(CFG["repo_url"])}">The code is public</a>, so anyone can check how each number is reached.'
+    code = (f' <a href="{e(CFG["repo_url"])}">The code is public</a>.'
             if CFG.get("repo_url") else "")
     return f"""<footer class="hl-foot">
   <p>Made by <a href="/about/">Max Mautner</a>.{code} <a href="{e(issue)}">Report an error</a>.</p>
