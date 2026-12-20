@@ -298,7 +298,6 @@ $('#side').textContent = Math.round(2 * SIDE / 3600 * (CYCLE - T.cross) * CAR.pe
 $('#waits').setAttribute('aria-label', 'The same bus. The stoplight stays green and the bus drives through to its stop, where riders get off and a parent and child get on. Cross traffic waits 4 seconds longer.');
 $('#usual').setAttribute('aria-label', `A bus stop just before a stoplight. People board during the green, and the stoplight turns red. The bus waits ${secs(NEAR.usual)}.`);
 $('#sooner').setAttribute('aria-label', `The same bus. The red ends ${NEAR.usual - NEAR.sooner} seconds sooner, so the bus waits ${secs(NEAR.sooner)}.`);
-for (const k of ['hold', 'early']) { const a = Model.alone(k, SIDE); $(`#${k}Share`).textContent = `${Math.round(a.share * 100)}%`; $(`#${k}Secs`).textContent = Math.round(a.secs); }
 $('#ignores').setAttribute('aria-label', `A bus with ${RIDERS} people. The bus just misses the green, and they wait ${secs(WAIT)}. A parent and child at the next stop wait that much longer too.`);
 layout();
 { let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; layout(); } }); }

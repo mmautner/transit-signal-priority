@@ -48,3 +48,9 @@ test('a stop just before the stoplight: holding the green barely helps, ending t
   const none = avg({ hold: 0, early: false }), hold = avg({ hold: 15, early: false }), early = avg({ hold: 0, early: true });
   assert.ok(none - hold < 0.5, `${none} to ${hold}`); assert.ok(none - early > 2, `${none} to ${early}`);
 });
+
+test('the page says: a held green saves 40 seconds for 1 bus in 7, ending the red early saves 7 for almost half', () => {
+  const hold = M.alone('hold', 150), early = M.alone('early', 150);
+  assert.equal(Math.round(hold.secs), 40); assert.equal(Math.round(1 / hold.share), 7);
+  assert.equal(Math.round(early.secs), 7); assert.ok(early.share > 0.4 && early.share < 0.5);
+});
