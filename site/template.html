@@ -24,6 +24,8 @@
   #scenes, #near { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .hl .ask { margin: 4px 0 0; font: 600 clamp(15px, 4.6vw, 24px)/1.25 var(--font-serif); color: var(--text); }
   #near { margin: 16px 0 18px; }
+  .hl #real { margin: 16px 0 0; }
+  #real b { color: var(--text); }
   .playbar { height: 3px; border-radius: 2px; overflow: hidden; background: var(--hairline); }
   .playbar i { display: block; height: 100%; background: var(--text-3); transform-origin: 0 50%; transform: scaleX(0); }
   .hl #pause2 { top: 92px; }
@@ -76,6 +78,8 @@
   <button type="button" id="pause" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="on" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="off" d="M4 2l10 6-10 6z"/></svg></button>
 </div>
 
+<p id="real">Stoplights that wait for buses already exist. It&rsquo;s called <b>signal priority</b>, and fire engines, ambulances and police cars use a stronger version in many cities.</p>
+
 <section id="equal" class="first">
   <h2>Why the bus comes last</h2>
   <p>Cars and buses hit the same red lights. But a bus also stops to pick people up, and each red holds up everyone on board.</p>
@@ -98,7 +102,6 @@
     <button type="button" id="pause2" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="on" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="off" d="M4 2l10 6-10 6z"/></svg></button>
   </div>
   <p>Holding the green helps a few buses a lot: in our model, <span id="holdShare"></span> of them, by about <span id="holdSecs"></span> seconds. Ending the red early helps many buses a little: <span id="earlyShare"></span>, by about <span id="earlySecs"></span> seconds. A good system does both.</p>
-  <p>Adjusting stoplights for buses is called signal priority. Fire engines, ambulances and police cars use a stronger version in many cities.</p>
   <p>On one Bay Area street, stoplights that mostly ended reds early <a href="https://ccag.ca.gov/wp-content/uploads/2022/05/5-A1-iTSP-Project-Final-Draft-Report.pdf">cut bus trips by 7&ndash;18%</a>.</p>
   <p>Another fix is to move the bus stop past the stoplight. Then the bus gets through before it stops for riders, and holding the green works. One Bay Area bus agency&rsquo;s study <a href="https://www.samtrans.com/media/25336/download">recommends that for most stops</a> on a major route.</p>
 </section>

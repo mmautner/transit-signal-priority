@@ -21,7 +21,7 @@ try {
   for (let i = 0; i < 100 && !(await run("!!(window.__next && document.querySelector('#scenes'))").catch(() => false)); i++) await sleep(150);
   await run(`(async () => {
     const s = document.createElement('style');
-    s.textContent = \`header, footer, section, #more, #pause, .playbar { display: none !important; } html, body { overflow: hidden; margin: 0; padding: 0 !important; }
+    s.textContent = \`header, footer, section, #more, #pause, .playbar, #real { display: none !important; } html, body { overflow: hidden; margin: 0; padding: 0 !important; }
       main.hl { padding: 30px 14px 0 !important; max-width: none; } .hl h1 { font-size: 37.5px !important; line-height: 1.1 !important; margin: 0 0 20px !important; }
       #scenes { gap: 12px !important; } .hl .ask { font-size: 23px !important; margin: 9px 0 1px !important; white-space: nowrap; }
       .end { margin-top: 21px; font: 600 16.5px/1.3 var(--font-sans); color: var(--text); } .end div { display: flex; justify-content: space-between; align-items: baseline; margin-top: 9px; color: var(--accent); } .end span { font: 400 13px var(--font-sans); color: var(--text-3); }\`;
