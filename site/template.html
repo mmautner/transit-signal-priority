@@ -1,0 +1,169 @@
+/*HEAD*/
+<style>
+  /* Page colors come from maxmautner.com's tokens (site.css), so the dark-mode toggle works. The street keeps its own colors. */
+  html, body { overflow-x: clip; }
+  main.hl { max-width: 48rem; margin: 0 auto; padding: 0 20px 48px; font-family: var(--font-sans); color: var(--text-2); font-size: 17px; line-height: 1.5; }
+  main.hl > header { margin-bottom: 22px; }
+  @media (max-width: 48rem) { main.hl > header { margin-left: -20px; margin-right: -20px; } }
+  @media (max-width: 26rem) {
+    html header { padding: 12px; }
+    html .site-title { font-size: 13px; letter-spacing: .08em; }
+    html header nav a { font-size: 14px; }
+    html header nav ul { gap: .6rem; }
+  }
+  .hl h1, .hl h2, .big { font-family: var(--font-serif); font-weight: 600; color: var(--text); letter-spacing: -.01em; text-wrap: balance; }
+  .hl h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; margin: 0 0 16px; }
+  .hl h2 { font-size: clamp(25px, 4.4vw, 34px); line-height: 1.2; margin: 0 0 14px; }
+  .hl p { margin: 0 0 12px; max-width: 60ch; }
+  .hl > :not(header) a { color: var(--accent); text-underline-offset: 2px; }
+  .hl :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .hl section { margin: 40px 0 0; padding: 28px 0 0; max-width: none; border-top: 1px solid var(--hairline); }
+  .hl section.first { margin-top: 20px; padding-top: 20px; }
+  canvas { display: block; width: 100%; border-radius: var(--radius-md); }
+
+  #scenes, #near { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .hl .ask { margin: 4px 0 0; font: 600 clamp(15px, 4.6vw, 24px)/1.25 var(--font-serif); color: var(--text); }
+  #near { margin: 16px 0 18px; }
+  .playbar { height: 3px; border-radius: 2px; overflow: hidden; background: var(--hairline); }
+  .playbar i { display: block; height: 100%; background: var(--text-3); transform-origin: 0 50%; transform: scaleX(0); }
+  .hl #pause2 { top: 92px; }
+  #pause, #pause2 { position: absolute; right: -4px; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: #f3f2ee; cursor: pointer; }
+  #pause .off, #pause.paused .on, #pause2 .off, #pause2.paused .on { display: none; }
+  #pause.paused .off, #pause2.paused .off { display: inline; }
+  .hl button.plain { display: block; width: auto; margin: 0; text-align: left; border: 0; background: none; color: var(--accent); font: 600 15px var(--font-sans); min-height: 44px; padding: 0; cursor: pointer; white-space: nowrap; }
+  [hidden] { display: none !important; }
+
+  .hl .cap { margin: 0 0 6px; }
+  #even { margin: 0 0 16px; }
+  #even svg { display: block; width: 100%; overflow: visible; font: 14px var(--font-sans); fill: var(--text-2); }
+  #even text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  #even .name { fill: var(--text); font-weight: 600; }
+  #even .mark { stroke: var(--text); stroke-width: 2; }
+  .hl .facts { list-style: none; display: block; margin: 0; padding: 0; }
+  .hl .facts li { margin: 0 0 12px; max-width: 58ch; }
+  .hl .facts b { color: var(--text); }
+  .total { font-family: var(--font-serif); font-weight: 600; font-size: clamp(38px, 8.5vw, 62px); line-height: 1.05; color: var(--text); font-variant-numeric: lining-nums; margin-bottom: 8px !important; }
+
+  .hl .next a { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 18px; border-radius: 24px; background: var(--accent); font-size: 16px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+  #more { margin-top: 36px; }
+  .hl details { border-top: 1px solid var(--hairline); }
+  .hl summary { cursor: pointer; font-weight: 600; color: var(--text); min-height: 48px; display: flex; align-items: center; gap: 10px; list-style: none; }
+  .hl summary::-webkit-details-marker { display: none; }
+  .hl summary::before { content: "+"; font-weight: 400; color: var(--accent); width: 1ch; }
+  .hl details[open] summary::before { content: "\2212"; }
+  .hl details ul { list-style: disc; display: block; margin: 0 0 16px; padding-left: 1.3em; }
+  .hl details li { margin-bottom: 8px; max-width: 62ch; font-size: 16px; }
+  .hl-foot { padding-top: 16px; border-top: 1px solid var(--hairline); font-size: 14px; color: var(--text-3); }
+  .hl-foot p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main role="main" class="hl">
+/*HEADER*/
+
+<h1>Treating every vehicle the same puts bus riders last</h1>
+<div id="scenes">
+  <canvas id="ignores" role="img"></canvas>
+  <p class="ask">What if the stoplight waited for the bus?</p>
+  <canvas id="waits" role="img"></canvas>
+  <button type="button" id="pause" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="on" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="off" d="M4 2l10 6-10 6z"/></svg></button>
+</div>
+
+<section id="equal" class="first">
+  <h2>Why the bus comes last</h2>
+  <p>Cars and buses hit the same red lights. But a bus also stops to pick people up, and each red holds up everyone on board.</p>
+  <p>Nobody set out to put bus riders last. It comes from ordinary choices:</p>
+  <ul class="facts">
+    <li><b>Vehicles get counted, not people.</b> A bus with 40 people counts the same as one driver.</li>
+    <li><b>The stop is often just before the stoplight.</b> People board while it&rsquo;s green. Then it turns red.</li>
+    <li><b>Where stoplights are timed, it&rsquo;s usually for cars.</b> A bus that stops for riders misses the next green.</li>
+  </ul>
+  <p>If the bus is slower, driving is a sensible choice.</p>
+</section>
+
+<section id="before">
+  <h2>When the bus stop comes before the stoplight</h2>
+  <p>Holding the green for the bus barely helps here, because nobody knows how long boarding will take. Ending the red early helps more.</p>
+  <div id="near">
+    <canvas id="usual" role="img"></canvas>
+    <p class="ask">What if the red ended early?</p>
+    <canvas id="sooner" role="img"></canvas>
+    <button type="button" id="pause2" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="on" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="off" d="M4 2l10 6-10 6z"/></svg></button>
+  </div>
+  <p>Holding the green helps a few buses a lot: in our model, <span id="holdShare"></span> of them, by about <span id="holdSecs"></span> seconds. Ending the red early helps many buses a little: <span id="earlyShare"></span>, by about <span id="earlySecs"></span> seconds. A good system does both.</p>
+  <p>Adjusting stoplights for buses is called signal priority. Fire engines, ambulances and police cars use a stronger version in many cities.</p>
+  <p>On one Bay Area street, stoplights that mostly ended reds early <a href="https://ccag.ca.gov/wp-content/uploads/2022/05/5-A1-iTSP-Project-Final-Draft-Report.pdf">cut bus trips by 7&ndash;18%</a>.</p>
+</section>
+
+<section id="rule">
+  <h2>It can take just <span id="need"></span> bus riders to make holding the stoplight worth it</h2>
+  <p class="cap">Total time riders save, per bus:</p>
+  <div id="even" role="img"></div>
+  <p>That&rsquo;s with <span id="cars150"></span> cars waiting on the cross street. With <span id="cars350"></span> cars, it takes <span id="need350"></span> riders.</p>
+</section>
+
+<section id="drivers">
+  <h2>What about drivers?</h2>
+  <ul class="facts">
+    <li><b>On the same street as the bus?</b> You get the longer green too.</li>
+    <li><b>Crossing that street?</b> At the stoplight pictured above, you wait <span id="dCross"></span> seconds longer on average when a bus comes.</li>
+    <li><b>No bus coming?</b> Nothing changes.</li>
+  </ul>
+</section>
+
+<section id="people">
+  <h2>A rational system would move people, not vehicles</h2>
+  <p>Streets exist to get people where they&rsquo;re going. A stoplight should be judged by how quickly people get through it, not by how many vehicles do.</p>
+  <p>Every bus trip that replaces a car trip leaves more room for everyone, drivers included. Today we punish that choice with a slower trip. So more people drive, and everyone sits in more traffic.</p>
+</section>
+
+<section id="more-riders">
+  <h2>Speed up the bus, and more people ride</h2>
+  <p>One Bay Area bus agency says its buses spend <a href="https://www.samtrans.com/projects/transit-signal-priority">up to 30% of their time</a> stopped at red lights. If every stoplight waited for the bus, trips could take up to <span id="cut"></span> less time. Research suggests that could bring up to <span id="grow"></span> more riders.</p>
+  <p>Faster buses also finish sooner, so the same buses and drivers can run more often. That brings even more riders, and some of them would otherwise be driving.</p>
+</section>
+
+<section id="year">
+  <h2>Coming last, 8,564 times a day</h2>
+  <p><a href="https://maxmautner.com/bay-area-transit-speeds/streets/el-camino-real/">El Camino Real</a> is the main road down the San Francisco Peninsula. Its bus carries 8,564 riders a day. Every year, they spend this long at red lights:</p>
+  <p class="total" id="hours"></p>
+  <p id="dollars"></p>
+  <p id="back"></p>
+  <p id="miles"></p>
+</section>
+
+<section id="speeds">
+  <h2>How slow is your bus?</h2>
+  <p class="next"><a id="next" href="https://maxmautner.com/bay-area-transit-speeds/">See Bay Area transit speeds&nbsp;→</a></p>
+</section>
+
+<div id="more">
+  <details id="samtrans">
+    <summary>Don&rsquo;t El Camino&rsquo;s stoplights already wait for buses?</summary>
+    <ul>
+      <li>Yes, since 2021. SamTrans, the bus agency, turned it on and off in 2026 to check, and found &ldquo;minimal impact to travel times and reliability&rdquo; (<a href="https://www.samtrans.com/media/37628/download">August 2026 slides</a>, PDF page 35).</li>
+      <li>The slides don&rsquo;t say why, but two things could explain it. El Camino&rsquo;s stoplights <a href="https://ccag.ca.gov/wp-content/uploads/2022/05/5-A1-iTSP-Project-Final-Draft-Report.pdf">were set up only to hold greens</a> (PDF page 11), not to end reds early. And <a href="https://www.samtrans.com/media/25336/download">about a third of the bus stops</a> came before an intersection (PDF page 42), where SamTrans says signal priority works less well.</li>
+      <li>SamTrans is working with cities and Caltrans on a new version: buses report where they are every few seconds, and stoplights are timed to suit them.</li>
+      <li>Questions to ask: How long will a stoplight wait? For every bus, or only late ones? Will the before-and-after times be published, per person?</li>
+    </ul>
+  </details>
+  <details id="how">
+    <summary>How this is worked out</summary>
+    <ul>
+      <li><b>The intersection is invented.</b> The cross street has 150 cars an hour each way, or about 3 waiting at each red. A busier one takes more riders to break even: <span id="even350"></span> at 350 cars an hour, and <span id="even500"></span> at 500. El Camino has 3 lanes each way and 1,580 cars an hour each way, about 8% of the 39,500 a day Caltrans listed at Hillsdale Blvd in 2017. The stoplight takes 100 seconds to go around, with 55 of green for El Camino and 37 for the cross street. Those timings are our assumption, as is 1.5 people per car.</li>
+      <li><b>How long it waits.</b> The stoplight holds its green up to 15 seconds for every bus, and can also end the cross street&rsquo;s green up to 7 seconds early. People walking across El Camino always get 30 seconds. El Camino&rsquo;s next green gives back any time the bus borrowed.</li>
+      <li><b>Waits</b> are averaged over a bus arriving at any moment, with cars arriving steadily. They cover the 17 minutes after each bus. The number of riders that makes it worthwhile counts only drivers&rsquo; losses, not the time El Camino drivers gain from the bus&rsquo;s longer greens: <span id="dMain"></span> per bus, in total. When the cross street is nearly jammed, holding the stoplight costs drivers more than it saves riders.</li>
+      <li><b>The model assumes the stoplight knows exactly when the bus will arrive.</b> Real ones guess, so real savings would be smaller. It also leaves out two buses coming at once. The chart and the top animation are for a stoplight with no bus stop just before it.</li>
+      <li><b>The two pictures at the top</b> show the same bus, with 9 people and 40 seats, at close to the worst moment: 4 seconds away when the green is due to end. Holding it makes about <span id="side"></span> people on the cross street wait 4 seconds longer. The pictures show one direction of the cross street: about 3 cars waiting, with 1 or 2 people in each. The same number wait on the other side. They also show 2 of El Camino&rsquo;s 3 lanes in the bus&rsquo;s direction. They run at 3 times real speed. The parent and child at the stop aren&rsquo;t counted in any number on this page. The average bus waits 15 seconds, not 43, and a stoplight that waits for it cuts that to 6.</li>
+      <li><b>9 people on the bus</b> is our rough estimate of the average on the ECR, El Camino&rsquo;s bus: 8,564 riders, 3.8 miles each, spread over about 3,750 miles of weekday bus trips. Rush-hour buses carry more.</li>
+      <li><b>Hours a year</b>: 8,564 riders a day (<a href="https://www.samtrans.com/media/35497/download">SamTrans, fall 2024</a>), 3.8 miles each (the average SamTrans trip), at about 12 mph. SamTrans says red lights take 20&ndash;30% of bus travel time across its routes; we apply that to the ECR. <b>Dollars</b> use the $20.10 an hour <a href="https://www.transportation.gov/office-policy/transportation-policy/benefit-cost-analysis-guidance">U.S. DOT uses for personal travel</a>.</li>
+      <li><b>New riders and miles not driven</b> and the hours riders could get back assume every stoplight on El Camino works like the one here, and that a quarter of them have a bus stop just before them, where signal priority saves about half as much. A trip 10% faster brings 4&ndash;6% more riders, and 24&ndash;30% of new riders would have gone by car (<a href="https://www.rand.org/pubs/research_reports/RR2367.html">RAND Europe review</a>, mostly British evidence, and thin on bus speed). This doesn&rsquo;t count people who&rsquo;d give up a car, or more frequent buses.</li>
+    </ul>
+  </details>
+</div>
+
+/*FOOTER*/
+</main>
+/*SCRIPT*/
+</body>
+</html>

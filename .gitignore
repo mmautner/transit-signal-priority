@@ -1,0 +1,13 @@
+dist/
+.deploy/
+.deploy-changed/
+.deploy-remote.json
+__pycache__/
+.DS_Store
+.live.*
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+# made by share/film.sh
+share/*.mp4
+share/*.gif
