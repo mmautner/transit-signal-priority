@@ -289,6 +289,10 @@ document.querySelectorAll('[data-tool]').forEach(a => { a.onclick = () => track(
   $('#dollars').textContent = `That’s $${mil(y.dollars[0])}–${mil(y.dollars[1])} million of their time, on one bus route.`;
   $('#back').textContent = `If every stoplight on El Camino waited for the bus, riders could get back ${near(y.back[0], 10000)}–${near(y.back[1], 10000)} of those hours.`;
   const trips = y.riders.map(f => near(f * Model.YEAR.riders, 100));
+  const less = (mins, i) => Math.round(mins * (1 - y.cut[i])), week = Math.round((40 - less(40, 1)) * 10 / 5) * 5;      // ten rides a week
+  $('#ride40').textContent = less(40, 1); $('#ride40low').textContent = less(40, 0);
+  $('#every15').textContent = less(15, 1); $('#every15low').textContent = less(15, 0);
+  $('#week').textContent = week === 60 ? 'an hour' : `${week} minutes`;
   $('#cut').textContent = `${Math.round(y.cut[1] * 100)}%`; $('#grow').textContent = `${Math.round(y.riders[1] * 100)}%`;
   $('#miles').textContent = `Faster trips could also bring ${trips[0]}–${trips[1]} more riders a day, and take roughly ${near(y.miles[0], 10000)}–${near(y.miles[1], 10000)} miles of driving off the road each year.`;
 }
