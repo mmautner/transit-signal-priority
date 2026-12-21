@@ -28,17 +28,20 @@ const away = s => s < 0 ? 0 : s < 4 ? s * s / 8 : s - 2;                       /
 const noseAt = (t, held) => away(t - arrives(held) - LEAVE) + toStop(t, held);
 const toStop = (t, held) => held || t < -3 ? park(t) : t < 3 ? -((3 - t) ** 2) / 12 : t < WAIT ? 0 : t < WAIT + 4 ? (t - WAIT) ** 2 / 8 : park(t - WAIT - 2);
 const DOORS = [0.5, 0.88];                                                     // where the doors are along the bus, back to front
-function drawBus(g, x, len, road, riders, open) {                              // open: 0 doors shut, 1 doors open
+// Where riders sit: [column, row]. They keep clear of the doors and of each other. The last three are for people who get on.
+const SEAT = [[13, 0], [16, 0], [16, 1], [0, 0], [3, 0], [6, 0], [1, 1], [4, 1], [7, 1], [11, 1], [13, 1], [11, 0]];
+function drawBus(g, x, len, road, riders, open) {                              // riders: people, each with a seat. open: 0 doors shut, 1 doors open
   const top = road - 48 + open * 1.5, step = (len - 18) / 19;                  // the bus kneels a little at its stop
   box(g, x, top, len, 42, C.bus, 6); box(g, x + 5, top + 4, len - 10, 28, C.window, 3);
-  const taken = new Set(); for (let i = 0; i < riders; i++) taken.add(i * 11 % SEATS);      // spread people around the bus
-  const head = (i, y) => dot(g, x + 9 + step * i, y, Math.min(3, step * 0.48), C.ink);
-  for (let i = 0; i < SEATS; i++) {
-    const col = i % 20, y = top + (i < 20 ? 17 : 27);
-    if (taken.has(i)) head(col, y); else box(g, x + 9 + step * col - step * 0.3, y - 2, step * 0.6, 5, '#9fb6cc', 1);
+  for (let i = 0; i < SEATS; i++) box(g, x + 9 + step * (i % 20 - 0.3), top + (i < 20 ? 14 : 25), step * 0.6, 6, '#b4c8da', 1);
+  const z = Math.max(1, Math.min(1.2, step / 7.5));
+  for (const row of [0, 1]) for (const { who, seat } of riders) {
+    if (SEAT[seat][1] !== row) continue;
+    const kid = who.tall < 0.8;
+    drawSeated(g, x + 9 + step * SEAT[seat][0], top + (row ? 22.5 : 11.5) + (kid ? 1.5 : 0), z * (kid ? 0.85 : 1), who, top + (row ? 32 : 20));
   }
   for (const a of [0.18, 0.69]) { dot(g, x + len * a, road - 6, 8, C.ink); dot(g, x + len * a, road - 6, 3, '#8d959d'); }
-  box(g, x + len - 3, top + 33, 3, 5, '#fff3c4', 1); box(g, x, top + 33, 2, 5, C.red, 1);
+  box(g, x + 2, top + 34.5, len - 5, 1.2, '#7db4ea'); box(g, x + len - 3, top + 33, 3, 5, '#fff3c4', 1); box(g, x, top + 33, 2, 5, C.red, 1);
   for (const a of DOORS) {                                                     // two glass panels that slide apart
     const half = 6, mid = x + len * a, y = top + 5, h = 36, slide = open * half * 0.85;
     if (open) box(g, mid - half, y, 2 * half, h, '#ffe6ad', 1);
@@ -54,6 +57,28 @@ const PEOPLE = [{ skin: '#8d5a3b', hair: '#1c1512', coat: '#ffb545', legs: '#6f9
   { skin: '#c98d62', hair: '#d9d6d0', coat: '#e8706a', legs: '#9aa7b3', tall: 0.97 }];
 // A parent and child waiting at the stop. They look back for the bus, then get on at the front door.
 const WAITING = [{ skin: '#e3b48c', hair: '#2a1d17', coat: '#7fb3ff', legs: '#b9a27c', tall: 1, on: 3.2, from: 3, phone: true }, { skin: '#e3b48c', hair: '#4a2c1a', coat: '#ffd84d', legs: '#d98fb0', tall: 0.66, on: 2, from: -9 }];
+// Everyone else: the other riders, and the people in cars.
+const CROWD = [{ skin: '#f0c39e', hair: '#c9893f', coat: '#7a5bb0', bun: true }, { skin: '#6f432b', hair: '#1c1512', coat: '#e0913a', curly: true }, { skin: '#d9a679', hair: '#241914', coat: '#c94f5d' },
+  { skin: '#c98d62', scarf: '#2f9c95', coat: '#35657f' }, { skin: '#e8b793', hair: '#8b8a88', coat: '#4d7a4a' }, { skin: '#8d5a3b', hair: '#1c1512', coat: '#d6588e', long: true }, { skin: '#f3cdb0', hair: '#a5482a', coat: '#3a6ea5', long: true },
+  { skin: '#a86f48', hair: '#2a1d17', coat: '#6b7a2e', cap: '#c8453b' }, { skin: '#5b3623', hair: '#1c1512', coat: '#2e8b72', bun: true }, { skin: '#e3b48c', hair: '#1f1a18', coat: '#a3552f' }, { skin: '#eec4a2', hair: '#5b3a22', coat: '#556077', curly: true }];
+// A head, its middle at (x, y), looking right, or at the viewer if front. z: 1 is the size of the people on the sidewalk.
+function drawHead(g, x, y, z, who, front) {
+  const hair = who.scarf || who.hair;
+  if (who.curly) dot(g, x - (front ? 0 : 0.7) * z, y - 0.9 * z, 4.1 * z, hair);
+  if (who.bun) dot(g, x - (front ? 0 : 3) * z, y - (front ? 4 : 2.6) * z, 1.7 * z, hair);
+  if (who.scarf) { dot(g, x - (front ? 0 : 0.5) * z, y, 3.8 * z, hair); box(g, x - 3.4 * z, y + 0.5 * z, 6 * z, 4 * z, hair, 1.8 * z); }
+  if (who.long) for (const side of front ? [-3.7, 1.3] : [-3.8]) box(g, x + side * z, y - z, (front ? 2.4 : 3.4) * z, 6 * z, hair, 1.2 * z);
+  dot(g, x + (who.scarf && !front ? 0.7 : 0) * z, y + (who.scarf ? 0.3 : 0) * z, (who.scarf ? 2.5 : 3.1) * z, who.skin);
+  if (!who.scarf) { g.fillStyle = who.cap || hair; g.beginPath(); if (front) g.arc(x, y - 0.3 * z, 3.3 * z, Math.PI * 1.04, Math.PI * 1.96); else g.arc(x - 0.4 * z, y - 0.3 * z, 3.4 * z, Math.PI * 0.8, Math.PI * 1.85); g.fill(); }
+  if (who.cap) box(g, x - (front ? 3.2 : 0) * z, y - 1.9 * z, (front ? 6.4 : 4.8) * z, 1.2 * z, who.cap, 0.5 * z);
+  for (const e of front ? [-1.2, 1.2] : [1.7]) dot(g, x + e * z, y + 0.4 * z, 0.5 * z, C.ink);
+}
+// Someone sitting behind a window: head and shoulders, down to `bottom`.
+function drawSeated(g, x, y, z, who, bottom, front) {
+  box(g, x - 1.2 * z, y + 2 * z, 2.4 * z, 2.5 * z, who.skin);
+  box(g, x - 3.8 * z, y + 3.4 * z, 7.6 * z, Math.max(1, bottom - y - 3.4 * z), who.coat, [2.4 * z, 2.4 * z, 0, 0]);
+  drawHead(g, x, y, z, who, front);
+}
 function drawPerson(g, x, y, who, walk, size = 1, left = false) {
   if (left) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); drawPerson(g, x, y, who, walk, size); g.restore(); return; }
   const z = who.tall * size, swing = Math.sin(walk * Math.PI), bob = Math.abs(Math.cos(walk * Math.PI)) * 0.8;
@@ -64,10 +89,7 @@ function drawPerson(g, x, y, who, walk, size = 1, left = false) {
   if (who.bag) box(g, x - 5.6 * z, y - (19 + bob) * z, 4.2 * z, 7.5 * z, who.bag, 1.6 * z);
   box(g, x - 3.1 * z, y - (20 + bob) * z, 6.2 * z, (who.long ? 12 : 10) * z, who.coat, 2.6 * z);
   limb(0, 18.5, -swing * 2 - 0.6, 14.5, -swing * 4 + 0.6, 11.5, 2.1, who.coat);
-  const hy = y - (23.4 + bob) * z;
-  if (who.long) box(g, x - 3.6 * z, hy - 1 * z, 3.4 * z, 6 * z, who.hair, 1.6 * z);
-  dot(g, x + 0.2 * z, hy, 3.1 * z, who.skin);
-  g.fillStyle = who.hair; g.beginPath(); g.arc(x - 0.2 * z, hy - 0.3 * z, 3.4 * z, Math.PI * 0.8, Math.PI * 1.85); g.fill();
+  drawHead(g, x + 0.2 * z, y - (23.4 + bob) * z, z, who);
 }
 // Riders getting off: each shows up in a doorway, steps down to the sidewalk, and walks off past the front of the bus.
 // since: seconds since the bus pulled in, below zero before that. Doors open in 1.5 seconds and close behind the last rider.
@@ -98,42 +120,44 @@ function drawRiders(g, x, len, road, since) {
 const CAR_TALL = 21;
 // Cross traffic waits this far back, so cars passing on the bus's street never drive over it.
 const STOP_BACK = 20;
-// the cross street runs away from the viewer. cars: [{ d, people }], d: places back from the stop line, below zero while crossing
+// the cross street runs away from the viewer. cars: [{ d, people, paint }], d: places back from the stop line, below zero while crossing
 function drawCross(g, x, road, cars, front) {
   if (!front) { g.fillStyle = C.street; g.beginPath(); g.moveTo(x - 25, road); g.lineTo(x - 8, road - 66); g.lineTo(x + 8, road - 66); g.lineTo(x + 25, road); g.fill(); }
-  for (const { d, people } of [...cars].sort((a, b) => b.d - a.d)) {
+  for (const { d, people, paint } of [...cars].sort((a, b) => b.d - a.d)) {
     if (d < 0 !== front) continue;
     const z = CAR_TALL / 24 * (d >= 0 ? 1 / (1 + 0.25 * d) : 1 - 0.08 * d), y = road - STOP_BACK - (d >= 0 ? 70 * (1 - 1 / (1 + 0.25 * d)) : 72 * d);
     box(g, x - 11.4 * z, y - 25.4 * z, 22.8 * z, 14 * z, C.street, 5 * z); box(g, x - 14.4 * z, y - 15.4 * z, 28.8 * z, 13.8 * z, C.street, 4 * z);      // a dark edge, so cars that overlap stay separate
     for (const i of [-1, 1]) box(g, x + i * 9 * z - 2.5 * z, y - 5 * z, 5 * z, 5 * z, C.ink, 1);
-    box(g, x - 10 * z, y - 24 * z, 20 * z, 14 * z, C.car, 4 * z); box(g, x - 8.5 * z, y - 22.5 * z, 17 * z, 9 * z, C.window, 2 * z);
-    for (let i = 0; i < people; i++) { const hx = x + (i ? -4 : 4) * z; dot(g, hx, y - 18.5 * z, 2.3 * z, C.ink); box(g, hx - 3 * z, y - 16 * z, 6 * z, 3 * z, C.ink, z); }
-    box(g, x - 13 * z, y - 14 * z, 26 * z, 11 * z, C.car, 3 * z); box(g, x - 13 * z, y - 14 * z, 26 * z, 1, '#7d868e');
+    box(g, x - 10 * z, y - 24 * z, 20 * z, 14 * z, paint, 4 * z); box(g, x - 8.8 * z, y - 23 * z, 17.6 * z, 10 * z, C.window, 2.4 * z);
+    people.forEach((who, i) => drawSeated(g, x + (i ? -4.2 : 4.2) * z, y - 18.2 * z, z * 0.98, who, y - 13 * z, true));
+    box(g, x - 13 * z, y - 14 * z, 26 * z, 11 * z, paint, 3 * z); box(g, x - 13 * z, y - 14 * z, 26 * z, 1, '#7d868e');
     for (const i of [-1, 1]) dot(g, x + i * 9 * z, y - 8.5 * z, 2 * z, '#fff3c4');
+    box(g, x - 4.5 * z, y - 9.5 * z, 9 * z, 2.4 * z, '#59616a', z);
   }
 }
 // Cross traffic as the model has it, in one direction: SIDE cars an hour, so about 3 wait at the red. One leaves every 2 seconds
 // once it's green, then only the cars still arriving come through. 1.5 people a car: one, then two, and so on.
-const RED = CYCLE - T.cross, aboard = k => 1 + k % 2;
+const RED = CYCLE - T.cross, aboard = (k, from = 0) => Array.from({ length: 1 + k % 2 }, (_, i) => CROWD[(from + k * 3 + i * 5) % CROWD.length]);
+const PAINT = ['#aeb6bd', '#c2b49b', '#93a6b3', '#bd9a90', '#a3b39d'];                 // quiet colors, so the bus still stands out
 function crossCars(t, go, green = T.cross) {                                   // go: when the cross street's green starts; green: how long it lasts
   const every = 3600 / SIDE, out = []; let last = -Infinity, ahead = 0;
   for (let k = 0; k < 12; k++) {
     const here = 4 - RED + k * every;                                          // the first pulled up just after the last green
     let leaves = Math.max(here, go, last + 1 / CAR.sat); if (leaves > go + green) leaves = Infinity;
     const d = t > leaves ? -(t - leaves) / 3 : ahead + Math.max(0, here - t) * 0.8;
-    if (d > -1 && here - t < 6) out.push({ d, people: aboard(k) });
+    if (d > -1 && here - t < 6) out.push({ d, people: aboard(k), paint: PAINT[k % PAINT.length] });
     ahead += 1 - Math.max(0, Math.min(1, (t - leaves) * CAR.sat)); last = leaves;
   }
   return out;
 }
 // a car from the side, its nose at x and its wheels on y
-function drawCar(g, x, y, people) {
+function drawCar(g, x, y, people, paint) {
   g.save(); g.translate(x, y); g.scale(CAR_TALL / 18, CAR_TALL / 18); x = y = 0;
   box(g, x - 24.3, y - 19.3, 19.6, 13, C.street, 5); box(g, x - 31.3, y - 11.3, 32.6, 10.6, C.street, 4);
-  box(g, x - 23, y - 18, 17, 11, C.car, 4); box(g, x - 21, y - 16, 13, 7, C.window, 2);
-  for (let i = 0; i < people; i++) { dot(g, x - 11.5 - 6 * i, y - 12.5, 1.9, C.ink); box(g, x - 14 - 6 * i, y - 10.5, 5, 2, C.ink, 1); }
-  box(g, x - 30, y - 10, 30, 8, C.car, 3); dot(g, x - 1.5, y - 7, 1.5, '#fff3c4');
-  for (const a of [7, 23]) dot(g, x - a, y - 2.5, 3, C.ink);
+  box(g, x - 23.5, y - 18, 18, 11, paint, 4); box(g, x - 22, y - 17, 15, 9, C.window, 2.4);
+  people.forEach((who, i) => drawSeated(g, x - 11 - 7 * i, y - 12.5, 0.88, who, y - 8));
+  box(g, x - 30, y - 9.5, 30, 7.5, paint, 3); dot(g, x - 1.5, y - 7, 1.5, '#fff3c4'); box(g, x - 30, y - 8, 1.5, 2.5, C.red, 0.5); box(g, x - 18, y - 7.8, 3, 0.9, '#59616a', 0.4);
+  for (const a of [7, 23]) { dot(g, x - a, y - 2.5, 3, C.ink); dot(g, x - a, y - 2.5, 1.2, '#8d959d'); }
   g.restore();
 }
 // Traffic going the bus's way, as the model has it: 1,580 cars an hour over 3 lanes, of which two are drawn: the bus's own (lane 0) and the
@@ -162,12 +186,14 @@ function mainCars(t, { shut, back, bus, off, from, merge }, v, len) {
         free = go + lag; if (lane) taken.push(free); q++;
       } else { let at = Math.max(a, free + 2); if (lane) taken.push(at); else at = slot(at);
         free = at; x = v * (t - at); }
-      out.push({ x, lane: lane || (merge ? Math.max(0, Math.min(1, x / len * 1.2)) : 0), people: aboard(k + lane) });      // pulls out around the bus's stop
+      out.push({ x, lane: lane || (merge ? Math.max(0, Math.min(1, x / len * 1.2)) : 0), people: aboard(k + lane, 4 + lane * 3), paint: PAINT[(k * 2 + lane) % PAINT.length] });      // pulls out around the bus's stop
     }
   }
   return out;
 }
 // cars: cross traffic. along(v, len): cars going the bus's way. since: seconds since the bus reached its stop.
+// The bus's nine riders. The first three get off at the stop past the stoplight.
+const ABOARD = [...PEOPLE, ...CROWD.slice(0, RIDERS - OFF.length)].map((who, seat) => ({ who, seat }));
 function drawStreet(cv, { on, nose, riders, big, color, sub, note, noteColor, cars, along, since, t, near }) {
   const g = cv.getContext('2d'), w = cv.clientWidth, len = Math.min(190, w * 0.3), line = w * (near ? 0.62 : 0.5), road = TALL - 22;
   const px = line + 6, street = px + 34, stopAt = w - 13;
@@ -178,7 +204,7 @@ function drawStreet(cv, { on, nose, riders, big, color, sub, note, noteColor, ca
   box(g, px - 12, 3, 24, 60, C.ink, 6);
   [['red', C.red], ['yellow', C.amber], ['green', C.green]].forEach(([n, f], i) => dot(g, px, 14 + 19 * i, 8, n === on ? f : C.off));
   const v = near ? w * 0.13 : (stopAt - line + 5) / FAR, x = line - 5 + nose * v - len;
-  for (const c of along(v, len).sort((a, b) => b.lane - a.lane)) if (line + c.x > 0 && line + c.x < w + 36) drawCar(g, line + c.x, road + 4 - 11 * c.lane, c.people);
+  for (const c of along(v, len).sort((a, b) => b.lane - a.lane)) if (line + c.x > 0 && line + c.x < w + 36) drawCar(g, line + c.x, road + 4 - 11 * c.lane, c.people, c.paint);
   drawBus(g, x, len, road, riders, near ? Math.max(0, Math.min(1, since / 1.5, (NEAR.dwell - since) / 1.5)) : doorsAt(since));
   drawCross(g, street, road, cars, true);                                // a car crossing is in front of it
   if (near) drawBoarding(g, line - 5 - len + len * DOORS[1], road, since, t);
@@ -196,7 +222,7 @@ function drawStreet(cv, { on, nose, riders, big, color, sub, note, noteColor, ca
 function drawRow(cv, held, t) {
   const n = Math.max(0, Math.min(WAIT, Math.round(t))), early = t < 0.5, there = arrives(held);
   const since = t - there;
-  drawStreet(cv, { on: lampAt(t, held), nose: noseAt(t, held), riders: RIDERS - OFF.filter(o => since >= o.at).length + WAITING.filter(o => since >= o.on + board).length, since, t,
+  drawStreet(cv, { on: lampAt(t, held), nose: noseAt(t, held), riders: [...ABOARD.filter((_, i) => !(since >= OFF[i]?.at)), ...WAITING.map((who, i) => ({ who, seat: RIDERS + i })).filter(r => since >= r.who.on + board)], since, t,
     cars: crossCars(t, held ? LATE : 0), along: (v, len) => mainCars(t, topPlan(held), v, len),
     big: early ? (held ? 'Stoplight\nwaits' : 'Stoplight\nchanges') : `${held ? 0 : n} sec`,
     color: early ? C.text : held ? C.green : C.red, sub: early ? '' : 'lost per rider', note: !early && (held ? since < LEAVE + 1 ? ['Cross traffic', `waits ${LATE} sec more`] : ['Bus is already', 'on its way'] : since < 0 ? ['Bus just missed', 'the green'] : ['Same stop,', `${WAIT} sec later`]), noteColor: since < (held ? LEAVE + 1 : 0) ? C.text : held ? C.green : C.red });
@@ -221,7 +247,7 @@ function drawNear(cv, early, t) {
   const back = early ? NEAR.sooner : NEAR.usual, came = -NEAR.dwell, since = t + NEAR.dwell, s = since + 3, n = Math.max(0, Math.min(back, Math.round(t)));
   const nose = since < -6 ? s - 3 : since < 0 ? -(since ** 2) / 12 : t < back ? 0 : t < back + 4 ? (t - back) ** 2 / 8 : t - back - 2;
   const go = NEAR.red + T.clear, green = T.cross - (early ? NEAR.usual - NEAR.sooner : 0);
-  drawStreet(cv, { near: true, on: lampNear(t, back), nose, riders: RIDERS + BOARDERS.filter(o => since >= o.on + board).length, since, t,
+  drawStreet(cv, { near: true, on: lampNear(t, back), nose, riders: [...ABOARD, ...BOARDERS.map((who, i) => ({ who, seat: RIDERS + i })).filter(r => since >= r.who.on + board)], since, t,
     cars: crossCars(t - go, 0, green), along: (v, len) => mainCars(t, { shut: NEAR.red + 2, back, bus: came, off: back, from: came - 3 }, v, len),
     big: t < 0 ? 'Riders\nboard' : `${n} sec`, color: t < 0 ? C.text : early && t >= back ? C.amber : C.red, sub: t < 0 ? '' : 'lost per rider',
     note: early && t >= back - T.clear ? ['Red ends', `${NEAR.usual - NEAR.sooner} sec sooner`] : t >= back ? ['Red ends', 'on schedule'] : ['Stoplight', 'turned red'], noteColor: early && t >= back - T.clear ? C.green : C.text });

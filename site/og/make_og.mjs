@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'; import { mkdtempSync, readFileSync, 
 const here = import.meta.dirname, root = join(here, '../..'), prof = mkdtempSync(join(tmpdir(), 'og-')), port = 9890;
 let html = readFileSync(join(root, 'dist/signal-priority/index.html'), 'utf8');
 const hook = 'requestAnimationFrame(t => { prev = t; frame(t); });'; if (!html.includes(hook)) throw Error('the end of app.js has changed');
-html = html.replace(hook, () => 'window.page = { drawStreet, mainCars, topPlan, size, box, dot, C, TALL };');      // hand over the drawing code; don't animate
+html = html.replace(hook, () => 'window.page = { ABOARD, drawStreet, mainCars, topPlan, size, box, dot, C, TALL };');      // hand over the drawing code; don't animate
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let code = 0;
@@ -16,11 +16,11 @@ try {
   await send('Page.enable'); const { result: { frameTree } } = await send('Page.getFrameTree');
   await send('Page.setDocumentContent', { frameId: frameTree.frame.id, html }); await sleep(800);
   const r = await send('Runtime.evaluate', { returnByValue: true, expression: `(() => {
-    const { drawStreet, mainCars, topPlan, size, box, dot, C, TALL } = page, w = 300, scale = 4, over = 2;      // a scene 300 wide, drawn 4 times up, and twice that for smooth edges
+    const { ABOARD, drawStreet, mainCars, topPlan, size, box, dot, C, TALL } = page, w = 300, scale = 4, over = 2;      // a scene 300 wide, drawn 4 times up, and twice that for smooth edges
     const cv = document.createElement('canvas'); cv.style.cssText = 'display:block;width:' + w + 'px'; document.body.prepend(cv);
     Object.defineProperty(window, 'devicePixelRatio', { value: scale * over, configurable: true }); size(cv, TALL);
     const g = cv.getContext('2d'); g.fillText = () => {};                                                        // no words
-    drawStreet(cv, { on: 'red', nose: 0, riders: 9, since: -40, t: 36, cars: [], along: (v, len) => mainCars(36, topPlan(false), v, len) });
+    drawStreet(cv, { on: 'red', nose: 0, riders: ABOARD, since: -40, t: 36, cars: [], along: (v, len) => mainCars(36, topPlan(false), v, len) });
     const pole = w - 9, l = pole - 23, c = l + 13;                                                              // a bus symbol in place of the words BUS STOP
     box(g, pole - 62, 44, 72, 20, C.sky); box(g, pole, 40, 3, 30, '#9aa3ab'); box(g, l, 36, 26, 24, '#f3f2ee', 4);
     box(g, c - 8.5, 41, 17, 11.5, C.bus, 2.4); box(g, c - 6.5, 43, 13, 4.4, '#f3f2ee', 1); for (const s of [-1, 1]) dot(g, c + 4.6 * s, 53, 1.9, C.ink);
